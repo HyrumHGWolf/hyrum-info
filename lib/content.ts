@@ -26,7 +26,7 @@ export const STARS: StarContent[] = [
     section: "motivations",
     name: "The Common Task",
     subtitle: "Core Guiding Principle",
-    meta: "Cosmism",
+    meta: "Life's Mission · Cosmism",
     // body loaded from lib/storyBodies.ts
 
     image: {
@@ -42,8 +42,8 @@ export const STARS: StarContent[] = [
     node: "n54",
     section: "motivations",
     name: "Cosmism",
-    subtitle: "Cosmist",
-    meta: "2025–Present",
+    subtitle: "Philosophy",
+    meta: "Cosmist · 2025–Present",
     // body loaded from lib/storyBodies.ts
 
     image: {
@@ -59,8 +59,8 @@ export const STARS: StarContent[] = [
     node: "n46",
     section: "motivations",
     name: "Christianity",
-    subtitle: "Believer",
-    meta: "2004–Present",
+    subtitle: "Faith",
+    meta: "Believer · 2004–Present",
     // body loaded from lib/storyBodies.ts
 
     image: {
@@ -76,8 +76,8 @@ export const STARS: StarContent[] = [
     node: "n45",
     section: "motivations",
     name: "The Church",
-    subtitle: "Member",
-    meta: "2004–Present",
+    subtitle: "The Church of Jesus Christ of Latter-day Saints",
+    meta: "Member · 2004–Present",
     // body loaded from lib/storyBodies.ts
 
     image: {
@@ -113,7 +113,7 @@ export const STARS: StarContent[] = [
     section: "iic",
     name: "Cryopets",
     subtitle: "Cryosleep for Pets",
-    meta: "Noah",
+    meta: "Head of Growth · 2025–Present",
     // body loaded from lib/storyBodies.ts
 
     image: {
@@ -130,7 +130,7 @@ export const STARS: StarContent[] = [
     section: "iic",
     name: "HydraDAO",
     subtitle: "Replacement Research",
-    meta: "Growth · 2024–Present",
+    meta: "Growth Lead · 2024–Present",
     // body loaded from lib/storyBodies.ts
 
     image: {
@@ -147,7 +147,7 @@ export const STARS: StarContent[] = [
     section: "iic",
     name: "Dowell Bio",
     subtitle: "HydraDAO-Funded Research",
-    meta: "Investor",
+    meta: "Investor · 2025–Present",
     // body loaded from lib/storyBodies.ts
 
     image: {
@@ -155,7 +155,10 @@ export const STARS: StarContent[] = [
       alt: "Anatomical engraving of the spinal cord",
       caption: "Spinal cord",
     },
-    link: null,
+    link: {
+      text: "hydradao.org",
+      url: "https://hydradao.org/projects/dowell-spinal-fusogens-financing",
+    },
     connectsTo: ["hydradao"],
   },
   {
@@ -181,7 +184,7 @@ export const STARS: StarContent[] = [
     section: "iic",
     name: "CryoRat",
     subtitle: "CryoDAO Program",
-    meta: "Growth · 2024–Present",
+    meta: "Co-launch · 2024–Present",
     // body loaded from lib/storyBodies.ts
 
     image: {
@@ -198,7 +201,7 @@ export const STARS: StarContent[] = [
     section: "iic",
     name: "Space Biostasis Coalition",
     subtitle: "Biostasis for Spaceflight",
-    meta: "Head of Growth",
+    meta: "Head of Growth · 6 July 2026–Present",
     // body loaded from lib/storyBodies.ts
 
     image: {
@@ -231,8 +234,8 @@ export const STARS: StarContent[] = [
     node: "n36",
     section: "iic",
     name: "Worlds Without End",
-    subtitle: "Head of Growth",
-    meta: "Frontier VC",
+    subtitle: "Frontier VC",
+    meta: "Co-founder · 2026–Present",
     // body loaded from lib/storyBodies.ts
 
     image: {
@@ -250,8 +253,8 @@ export const STARS: StarContent[] = [
     node: "n16",
     section: "background",
     name: "Mission, UT",
-    subtitle: "Missionary",
-    meta: "2022–2024",
+    subtitle: "The Church of Jesus Christ of Latter-day Saints",
+    meta: "Missionary · 2022–2024",
     // body loaded from lib/storyBodies.ts
 
     image: {
@@ -268,7 +271,7 @@ export const STARS: StarContent[] = [
     section: "background",
     name: "BYU",
     subtitle: "Mechanical Engineering",
-    meta: "Spring 2022",
+    meta: "Ex-student · Spring 2022",
     // body loaded from lib/storyBodies.ts
 
     image: {
