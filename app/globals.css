@@ -50,6 +50,15 @@ body {
   color: var(--ink);
   font-family: var(--font-body), "Cormorant Garamond", Georgia, serif;
   position: relative;
+  /* Sky UI is click/drag heavy — don't flash text selection on interaction. */
+  user-select: none;
+  -webkit-user-select: none;
+}
+/* Story copy in the panel is still selectable. */
+.panel,
+.panel * {
+  user-select: text;
+  -webkit-user-select: text;
 }
 
 /* --- Full-viewport layers ------------------------------------------------ */
@@ -381,17 +390,26 @@ html.is-hidden #sky .star--interactive .sparkle {
     transform: scale(1.06);
   }
 }
-.star--interactive:hover .halo,
 .star--interactive:focus-visible .halo,
 .star--interactive.is-active .halo {
   animation: none;
   opacity: 1;
   transform: scale(1.4);
 }
-.star--interactive:hover .core,
 .star--interactive:focus-visible .core,
 .star--interactive.is-active .core {
   fill: var(--star-hot);
+}
+/* Hover grow is desktop-only — touch leaves :hover stuck after a tap. */
+@media (hover: hover) and (pointer: fine) {
+  .star--interactive:hover .halo {
+    animation: none;
+    opacity: 1;
+    transform: scale(1.4);
+  }
+  .star--interactive:hover .core {
+    fill: var(--star-hot);
+  }
 }
 .star--interactive:focus-visible .hit {
   stroke: rgba(180, 205, 255, 0.9);
@@ -1173,7 +1191,6 @@ html.is-hidden #sky .star--interactive .sparkle {
   .star--interactive .halo {
     animation-name: idle-glow-mobile;
   }
-  .star--interactive:hover .halo,
   .star--interactive:focus-visible .halo,
   .star--interactive.is-active .halo {
     transform: scale(1.55);
@@ -1243,4 +1260,575 @@ html.reduce-motion .panel {
 }
 html.reduce-motion .legend-sub {
   animation: none;
+}
+
+/* --- Play sandbox: solar-system zoom -------------------------------------- */
+
+/* Keep nebula + starfield; fade the figure while the system is open. */
+#sky-wrap,
+.legend,
+.hint,
+#guide,
+#fx,
+#trails {
+  transition: opacity 0.55s ease;
+}
+/* Drop the constellation fast so its halo never doubles with the 3D sun.
+   Legend stays — still useful while inside a system. */
+html.play-solar-open #sky-wrap,
+html.play-solar-open .hint,
+html.play-solar-open #guide,
+html.play-solar-open #fx,
+html.play-solar-open #trails {
+  opacity: 0 !important;
+  pointer-events: none !important;
+  transition: opacity 0.2s ease;
+}
+html.play-solar-open .legend {
+  z-index: 45;
+}
+/* Story sidebar sits above the solar overlay when a world is opened. */
+html.play-solar-open .panel-slot {
+  z-index: 50;
+  pointer-events: none;
+}
+html.play-solar-open .panel-slot .panel:not([inert]) {
+  pointer-events: auto;
+}
+/* Swap site identity for the system's title while zoomed in. */
+html.play-solar-open .site-header .name,
+html.play-solar-open .site-header .tagline {
+  opacity: 0;
+  transition: opacity 0.45s ease;
+}
+html.play-solar-open.play-solar-exiting .site-header .name,
+html.play-solar-open.play-solar-exiting .site-header .tagline {
+  opacity: 1;
+  transition-delay: 0.55s;
+}
+/* Bring the figure back while the star flies home. */
+html.play-solar-open.play-solar-exiting #sky-wrap,
+html.play-solar-open.play-solar-exiting .hint,
+html.play-solar-open.play-solar-exiting #guide,
+html.play-solar-open.play-solar-exiting #fx,
+html.play-solar-open.play-solar-exiting #trails {
+  opacity: 1 !important;
+}
+
+.solar-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(280px, 360px);
+  gap: 0;
+  /* Transparent — same sky as the constellation page shows through. */
+  background: transparent;
+  color: var(--ink);
+  overflow: visible;
+  pointer-events: none;
+}
+.solar-overlay--full {
+  grid-template-columns: 1fr;
+}
+.solar-overlay > * {
+  pointer-events: auto;
+}
+.solar-tunnel {
+  pointer-events: none;
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  overflow: hidden;
+}
+.solar-overlay.is-exiting .solar-close,
+.solar-overlay.is-exiting .solar-drag-hint,
+.solar-overlay.is-exiting .solar-masthead {
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.35s ease;
+}
+/* Same slot as .site-header — title/subtitle from the opened star. */
+.solar-masthead {
+  position: absolute;
+  top: clamp(16px, 4vh, 40px);
+  left: 0;
+  right: 0;
+  z-index: 5;
+  text-align: center;
+  pointer-events: none;
+  opacity: 0;
+  animation: solar-masthead-in 0.7s ease 0.55s forwards;
+}
+.solar-overlay.is-static .solar-masthead {
+  animation: none;
+  opacity: 1;
+}
+@keyframes solar-masthead-in {
+  from {
+    opacity: 0;
+    transform: translateY(-6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+.solar-masthead-title {
+  margin: 0;
+  font-family: var(--font-serif), "Playfair Display", Georgia, serif;
+  font-weight: 500;
+  font-size: clamp(1.5rem, 3.4vw, 2.5rem);
+  color: rgba(214, 222, 240, 0.86);
+  letter-spacing: 0.05em;
+  text-shadow: 0 0 18px rgba(150, 180, 235, 0.25);
+}
+.solar-masthead-sub {
+  margin: 0.5em 0 0;
+  font-size: clamp(0.6rem, 1.1vw, 0.78rem);
+  letter-spacing: 0.42em;
+  text-transform: uppercase;
+  color: rgba(201, 212, 232, 0.62);
+}
+.solar-canvas.is-exiting {
+  transition: opacity 1s ease;
+  opacity: 0.15;
+}
+.solar-streak {
+  position: absolute;
+  left: var(--ox, 50%);
+  top: var(--oy, 50%);
+  width: 1.5px;
+  height: var(--len, 72px);
+  margin-left: -0.75px;
+  background: linear-gradient(
+    to top,
+    transparent 0%,
+    rgba(94, 147, 230, 0.12) 40%,
+    rgba(207, 226, 255, 0.55) 100%
+  );
+  transform-origin: 50% 100%;
+  transform: rotate(var(--a)) translateY(6px) scaleY(0.08);
+  opacity: 0;
+  animation: solar-streak-rush 1.8s cubic-bezier(0.2, 0.75, 0.2, 1) forwards;
+  animation-delay: var(--d);
+}
+@keyframes solar-streak-rush {
+  0% {
+    opacity: 0;
+    transform: rotate(var(--a)) translateY(4px) scaleY(0.04);
+  }
+  8% {
+    opacity: 0.7;
+  }
+  70% {
+    opacity: 0.15;
+  }
+  100% {
+    opacity: 0;
+    transform: rotate(var(--a)) translateY(-48vh) scaleY(4.2);
+  }
+}
+.solar-overlay.is-static .solar-streak {
+  animation: none;
+  opacity: 0;
+}
+.solar-close {
+  position: absolute;
+  top: 1rem;
+  left: 1.2rem;
+  /* Above the legend (z-index 45 while solar is open) so left placement stays clickable. */
+  z-index: 46;
+  display: grid;
+  place-items: center;
+  background: none;
+  border: none;
+  color: rgba(206, 220, 245, 0.7);
+  line-height: 1;
+  cursor: pointer;
+  padding: 0.4rem;
+  opacity: 0;
+  transition: opacity 0.35s ease 1s, color 0.2s ease;
+}
+.solar-close-icon {
+  display: block;
+}
+.solar-overlay.is-arrived .solar-close,
+.solar-overlay.is-static .solar-close {
+  opacity: 1;
+}
+.solar-close:disabled {
+  opacity: 0;
+  pointer-events: none;
+}
+.solar-close:hover,
+.solar-close:focus-visible {
+  color: var(--star-hot);
+}
+/* /play2 — standalone full-viewport system (header + legend stay visible). */
+.grand-page {
+  position: fixed;
+  inset: 0;
+  z-index: 3;
+  display: grid;
+  place-items: center;
+  background: transparent;
+  color: var(--ink);
+  overflow: hidden;
+  pointer-events: none;
+}
+.grand-page > * {
+  pointer-events: auto;
+}
+.grand-page .solar-stage.grand-stage {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  transform: none;
+  animation: none;
+}
+.grand-solar-canvas {
+  width: 100%;
+  height: 100%;
+}
+html.play-grand-open .legend {
+  z-index: 6;
+}
+html.play-grand-open .panel-slot {
+  z-index: 50;
+}
+html.play-grand-open .panel-slot .panel:not([inert]) {
+  animation: panel-in 0.45s var(--ease) both;
+}
+/* Return arrow while a world is open — same glyph as /play, top-left. */
+.grand-page .solar-close.grand-return {
+  position: absolute;
+  top: 1rem;
+  left: 1.2rem;
+  z-index: 8;
+  opacity: 1;
+  transition: color 0.2s ease, opacity 0.25s ease;
+  pointer-events: auto;
+}
+.grand-orbit-controls {
+  position: absolute;
+  top: 1rem;
+  right: 1.2rem;
+  z-index: 8;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 0.45rem;
+  pointer-events: auto;
+}
+.grand-orbit-lines-toggle {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.28rem;
+  align-self: flex-end;
+  margin-right: 0.15rem;
+  color: rgba(200, 214, 240, 0.72);
+  font-family: var(--font-body), "Cormorant Garamond", Georgia, serif;
+  font-size: 0.58rem;
+  letter-spacing: 0.1em;
+  text-transform: lowercase;
+  cursor: pointer;
+  user-select: none;
+  background: none;
+  border: none;
+  padding: 0;
+}
+.grand-orbit-lines-toggle:hover {
+  color: rgba(230, 238, 255, 0.92);
+}
+.grand-orbit-lines-toggle input {
+  appearance: none;
+  position: relative;
+  width: 2rem;
+  height: 1.1rem;
+  margin: 0;
+  flex-shrink: 0;
+  border-radius: 999px;
+  background: rgba(120, 140, 170, 0.35);
+  border: 1px solid rgba(190, 210, 240, 0.35);
+  cursor: pointer;
+  transition: background 0.2s ease, border-color 0.2s ease;
+}
+.grand-orbit-lines-toggle input::after {
+  content: "";
+  position: absolute;
+  top: 1px;
+  left: 1px;
+  width: 0.85rem;
+  height: 0.85rem;
+  border-radius: 50%;
+  background: rgba(230, 238, 255, 0.92);
+  transition: transform 0.2s ease;
+}
+.grand-orbit-lines-toggle input:checked {
+  background: rgba(140, 175, 230, 0.55);
+  border-color: rgba(190, 220, 255, 0.65);
+}
+.grand-orbit-lines-toggle input:checked::after {
+  transform: translateX(0.85rem);
+}
+.grand-orbit-lines-toggle input:focus-visible {
+  outline: 1px solid rgba(210, 225, 255, 0.7);
+  outline-offset: 2px;
+}
+.solar-stage {
+  position: relative;
+  z-index: 3;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  min-width: 0;
+  display: grid;
+  place-items: center;
+  overflow: visible;
+}
+/*
+ * Stage stays near full resolution — extreme CSS scale magnifies the WebGL
+ * sun into a hard disk. Travel is a translate; the worlds bloom in Three.js.
+ */
+.solar-stage--anchored {
+  position: fixed;
+  width: min(98vmin, 960px);
+  height: min(98vmin, 960px);
+  margin: 0;
+  /* left/top = constellation star; --dx/--dy slide it to viewport center. */
+  transform: translate(-50%, -50%);
+  opacity: 0;
+  transform-origin: center center;
+  animation: solar-stage-zoom-in 2.6s cubic-bezier(0.16, 0.78, 0.18, 1) forwards;
+}
+.solar-overlay.is-exiting .solar-stage--anchored {
+  animation: solar-stage-zoom-out 1.6s cubic-bezier(0.3, 0.2, 0.2, 1) forwards;
+}
+.solar-overlay.is-static .solar-stage--anchored {
+  animation: none;
+  opacity: 1;
+  transform: translate(calc(-50% + var(--dx)), calc(-50% + var(--dy)));
+}
+@keyframes solar-stage-zoom-in {
+  0% {
+    opacity: 0;
+    transform: translate(-50%, -50%);
+  }
+  10% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 1;
+    transform: translate(calc(-50% + var(--dx)), calc(-50% + var(--dy)));
+  }
+}
+@keyframes solar-stage-zoom-out {
+  0% {
+    opacity: 1;
+    transform: translate(calc(-50% + var(--dx)), calc(-50% + var(--dy)));
+  }
+  70% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translate(-50%, -50%);
+  }
+}
+.solar-canvas {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  cursor: grab;
+  touch-action: none;
+  opacity: 1;
+}
+.solar-canvas.is-over-planet,
+.solar-canvas.is-over-body {
+  cursor: pointer;
+}
+/* In-system labels sit centered above the sun/planet; position is driven
+   every frame from the 3D anchor (no CSS transition on left/top). */
+.solar-body-label {
+  z-index: 46;
+  left: 0;
+  top: 0;
+  transform: translate(-50%, -100%);
+  text-align: center;
+  transition: opacity 0.15s ease;
+  will-change: left, top;
+}
+.solar-body-label.is-visible {
+  text-shadow:
+    0 0 12px rgba(0, 0, 0, 0.95),
+    0 0 18px rgba(180, 210, 255, 0.45);
+  letter-spacing: 0.24em;
+}
+.solar-body-label.flip {
+  transform: translate(-50%, -100%);
+}
+.solar-canvas.is-panning {
+  cursor: grabbing;
+}
+.solar-canvas.is-orbiting,
+.solar-canvas.is-dragging.is-orbiting {
+  cursor: grabbing;
+}
+.solar-canvas canvas {
+  display: block;
+  width: 100% !important;
+  height: 100% !important;
+}
+/* Matches the main sky hint: bottom-right corner, fades after first drag. */
+.solar-drag-hint {
+  position: fixed;
+  right: 28px;
+  bottom: 56px;
+  z-index: 5;
+  margin: 0;
+  white-space: nowrap;
+  text-align: right;
+  pointer-events: none;
+  font-family: var(--font-body), "Cormorant Garamond", Georgia, serif;
+  font-style: italic;
+  font-size: clamp(1.15rem, 1.9vw, 1.6rem);
+  letter-spacing: 0.04em;
+  color: rgba(208, 220, 244, 0.7);
+  text-shadow: 0 0 16px rgba(120, 155, 220, 0.3);
+  opacity: 0;
+  animation: solar-readout-in 0.55s ease 0.15s forwards;
+  transition: opacity 0.5s ease;
+}
+.solar-drag-hint.is-gone {
+  opacity: 0 !important;
+  animation: none;
+}
+.solar-overlay.is-static .solar-drag-hint,
+.grand-page .solar-drag-hint {
+  animation: none;
+  opacity: 1;
+}
+.solar-overlay.is-static .solar-drag-hint.is-gone,
+.grand-page .solar-drag-hint.is-gone {
+  opacity: 0;
+}
+.solar-readout {
+  position: relative;
+  z-index: 4;
+  align-self: stretch;
+  overflow-y: auto;
+  margin: 5.5rem 1.2rem 1.6rem 0;
+  padding: 2.2rem 1.9rem 1.8rem;
+  background: var(--panel-bg);
+  border: 1px solid rgba(150, 180, 235, 0.22);
+  border-left: 1px solid rgba(150, 180, 235, 0.32);
+  box-shadow: -16px 0 48px rgba(0, 0, 0, 0.45);
+  opacity: 0;
+  transform: translateX(28px);
+  animation: solar-readout-in 0.55s ease 1.35s forwards;
+}
+@keyframes solar-readout-in {
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+.solar-overlay.is-static .solar-readout {
+  animation: none;
+  opacity: 1;
+  transform: none;
+}
+.solar-designation {
+  font-size: 0.72rem;
+  letter-spacing: 0.28em;
+  text-transform: uppercase;
+  color: var(--gold-soft);
+  margin-bottom: 0.7rem;
+}
+.solar-title {
+  font-family: var(--font-serif), "Playfair Display", Georgia, serif;
+  font-weight: 500;
+  font-size: clamp(1.45rem, 2.2vw, 1.85rem);
+  color: #eef3ff;
+  margin-bottom: 0.35rem;
+  line-height: 1.25;
+}
+.solar-meta {
+  font-size: 0.82rem;
+  font-style: italic;
+  letter-spacing: 0.02em;
+  color: rgba(201, 212, 232, 0.6);
+  margin-bottom: 1.1rem;
+}
+.solar-body {
+  font-size: 1.05rem;
+  line-height: 1.65;
+  color: rgba(220, 228, 244, 0.82);
+  margin-bottom: 1rem;
+}
+.solar-hint {
+  margin-top: 1.4rem;
+  font-size: 0.68rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: rgba(180, 200, 230, 0.42);
+}
+html.reduce-motion .solar-stage--anchored,
+html.reduce-motion .solar-streak,
+html.reduce-motion .solar-readout,
+html.reduce-motion .solar-drag-hint {
+  animation: none;
+}
+@media (max-width: 860px) {
+  .solar-overlay {
+    grid-template-columns: 1fr;
+    grid-template-rows: minmax(44vh, 50vh) 1fr;
+  }
+  .solar-overlay--full {
+    grid-template-rows: 1fr;
+  }
+  .solar-readout {
+    margin: 0 0.85rem 0.85rem;
+    padding: 1.5rem 1.4rem 1.4rem;
+  }
+  .solar-stage--anchored {
+    width: min(100vmin, 100vw);
+    height: min(100vmin, 100vw);
+  }
+  .solar-masthead-title {
+    font-size: clamp(1.35rem, 6.5vw, 2rem);
+    padding: 0 2.5rem;
+  }
+  .solar-masthead-sub {
+    font-size: 0.58rem;
+    letter-spacing: 0.28em;
+    padding: 0 1.5rem;
+  }
+  .solar-close {
+    top: max(0.6rem, env(safe-area-inset-top, 0px));
+    left: max(0.7rem, env(safe-area-inset-left, 0px));
+    font-size: 2rem;
+    padding: 0.45rem 0.55rem;
+  }
+  .solar-drag-hint {
+    left: 0;
+    right: 0;
+    bottom: max(12vh, calc(56px + env(safe-area-inset-bottom, 0px)));
+    white-space: normal;
+    text-align: center;
+    font-size: clamp(1rem, 4.4vw, 1.35rem);
+    padding: 0 1.4rem;
+  }
+  .solar-body-label {
+    font-size: 0.68rem;
+    letter-spacing: 0.18em;
+  }
+  /* Phone panel card must sit above the system chrome. */
+  html.play-solar-open .panel-slot {
+    z-index: 55;
+    padding: 120px 16px 96px;
+  }
 }
