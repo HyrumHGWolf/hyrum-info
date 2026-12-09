@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import dynamic from "next/dynamic";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
@@ -7,7 +7,6 @@ import Panel from "./Panel";
 import Legend from "./Legend";
 import { usePrefersReducedMotion, useFinePointer, useIsMobile } from "./hooks";
 import { SECRET_STAR, STARS, TOUR_ORDER } from "@/lib/content";
-import { getSolarSystem, hasSolarSystem } from "@/lib/play/solarSystems";
 import type { StarContent, Section } from "@/lib/types";
 
 /** Keep in sync with `.star-unlock-*` durations in app/globals.css. */
@@ -19,43 +18,12 @@ const BackgroundField = dynamic(() => import("./BackgroundField"), {
 const TrailLayer = dynamic(() => import("./TrailLayer"), { ssr: false });
 const CometTrail = dynamic(() => import("./CometTrail"), { ssr: false });
 const GuideComet = dynamic(() => import("./GuideComet"), { ssr: false });
-const SolarSystem = dynamic(() => import("./play/SolarSystem"), { ssr: false });
 
-interface SkyProps {
-  /**
-   * Play sandbox: zoom every story star into a themed solar system
-   * (Captain Moroni / North Star excluded — keeps the panel).
-   */
-  enableSolarSystems?: boolean;
-  /** @deprecated Prefer enableSolarSystems. Single-star override. */
-  solarSystemStarId?: string;
-}
-
-export default function Sky({
-  enableSolarSystems = false,
-  solarSystemStarId,
-}: SkyProps) {
+export default function Sky() {
   const reducedMotion = usePrefersReducedMotion();
   const finePointer = useFinePointer();
   const isMobile = useIsMobile();
   const [activeId, setActiveId] = useState<string | null>(null);
-  const [solarOpen, setSolarOpen] = useState(false);
-  /** Screen position of the clicked constellation star — zoom seed origin. */
-  const [solarOrigin, setSolarOrigin] = useState<{ x: number; y: number } | null>(
-    null
-  );
-  /** Story opened from a sun/planet while inside the solar system. */
-  const [solarDetail, setSolarDetail] = useState<StarContent | null>(null);
-
-  // Fade the figure so the solar mock sits on the same nebula/starfield.
-  useEffect(() => {
-    document.documentElement.classList.toggle("play-solar-open", solarOpen);
-    return () => document.documentElement.classList.remove("play-solar-open");
-  }, [solarOpen]);
-
-  useEffect(() => {
-    if (!solarOpen) setSolarDetail(null);
-  }, [solarOpen]);
   const [activeSection, setActiveSection] = useState<Section | null>(null);
   const [hintGone, setHintGone] = useState(false);
   // Stars whose stories have been opened this visit — they keep the sparkle
@@ -108,7 +76,6 @@ export default function Sky({
             moroniOpenTimer.current = null;
             lastFocused.current = document.activeElement as HTMLElement;
             setActiveId(content.id);
-            setSolarOpen(false);
             setVisited((v) =>
               v.has(content.id) ? v : new Set(v).add(content.id)
             );
@@ -120,49 +87,14 @@ export default function Sky({
       setActiveId(content.id);
       setVisited((v) => (v.has(content.id) ? v : new Set(v).add(content.id)));
       setHintGone(true);
-      const useSolar =
-        content.id !== SECRET_STAR.id &&
-        ((enableSolarSystems && hasSolarSystem(content.id)) ||
-          (!!solarSystemStarId && content.id === solarSystemStarId));
-      if (useSolar) {
-        const el = document.querySelector(
-          `#sky .star[data-id="${content.node}"]`
-        );
-        const r = el?.getBoundingClientRect();
-        setSolarOrigin(
-          r
-            ? { x: r.left + r.width / 2, y: r.top + r.height / 2 }
-            : { x: window.innerWidth * 0.4, y: window.innerHeight * 0.35 }
-        );
-        setSolarOpen(true);
-      } else {
-        setSolarOrigin(null);
-        setSolarOpen(false);
-      }
     },
-    [cancelPendingMoroni, reducedMotion, enableSolarSystems, solarSystemStarId]
+    [cancelPendingMoroni, reducedMotion]
   );
 
   // Close just the story panel (X button / Escape) and restore focus.
-  // Inside a solar system, this only dismisses the detail sidebar.
   const closePanel = useCallback(() => {
     cancelPendingMoroni();
-    if (solarOpen) {
-      setSolarDetail(null);
-      return;
-    }
     setActiveId(null);
-    setSolarOpen(false);
-    setSolarOrigin(null);
-    lastFocused.current?.focus?.();
-  }, [cancelPendingMoroni, solarOpen]);
-
-  const closeSolar = useCallback(() => {
-    cancelPendingMoroni();
-    setSolarDetail(null);
-    setActiveId(null);
-    setSolarOpen(false);
-    setSolarOrigin(null);
     lastFocused.current?.focus?.();
   }, [cancelPendingMoroni]);
 
@@ -172,9 +104,6 @@ export default function Sky({
       cancelPendingMoroni();
       setActiveSection((cur) => (cur === section ? null : section));
       setActiveId(null);
-      setSolarDetail(null);
-      setSolarOpen(false);
-      setSolarOrigin(null);
     },
     [cancelPendingMoroni]
   );
@@ -188,9 +117,6 @@ export default function Sky({
   const closeAll = useCallback(() => {
     cancelPendingMoroni();
     setActiveId(null);
-    setSolarDetail(null);
-    setSolarOpen(false);
-    setSolarOrigin(null);
     setActiveSection(null);
   }, [cancelPendingMoroni]);
 
@@ -210,18 +136,16 @@ export default function Sky({
     return () => document.removeEventListener("visibilitychange", sync);
   }, []);
 
-  // Escape closes the topmost thing: solar detail → solar system → panel → legend.
+  // Escape closes the topmost thing: the story panel first, then the legend menu.
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if (e.key !== "Escape") return;
-      if (solarDetail) setSolarDetail(null);
-      else if (solarOpen) closeSolar();
-      else if (activeId || moroniOpenTimer.current) closePanel();
+      if (activeId || moroniOpenTimer.current) closePanel();
       else if (activeSection) setActiveSection(null);
     };
     document.addEventListener("keydown", onKey);
     return () => document.removeEventListener("keydown", onKey);
-  }, [activeId, activeSection, solarDetail, solarOpen, closePanel, closeSolar]);
+  }, [activeId, activeSection, closePanel]);
 
   const unlocked = STARS.every((s) => visited.has(s.id));
   const visibleStars = useMemo(
@@ -403,26 +327,7 @@ export default function Sky({
         Brighter stars hold stories — {finePointer ? "click" : "tap"} one
       </div>
 
-      <Panel
-        content={solarDetail ?? (solarOpen ? null : activeContent)}
-        onClose={closePanel}
-      />
-      {solarOpen &&
-        activeContent &&
-        solarOrigin &&
-        hasSolarSystem(activeContent.id) && (
-          <SolarSystem
-            key={activeContent.id}
-            content={activeContent}
-            config={getSolarSystem(activeContent.id)!}
-            origin={solarOrigin}
-            onClose={closeSolar}
-            onOpenDetail={setSolarDetail}
-            onCloseDetail={() => setSolarDetail(null)}
-            detailId={solarDetail?.id ?? null}
-            reducedMotion={reducedMotion}
-          />
-        )}
+      <Panel content={activeContent} onClose={closePanel} />
     </>
   );
 }
