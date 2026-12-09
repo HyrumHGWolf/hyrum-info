@@ -34,7 +34,7 @@ export const STARS: StarContent[] = [
       alt: "Black and white portrait of Nikolai Fyodorov",
       caption: "Nikolai Fyodorov",
     },
-    link: null,
+    link: { text: "cosmism.info", url: "https://cosmism.info" },
     connectsTo: ["cosmism"],
   },
   {
@@ -51,7 +51,7 @@ export const STARS: StarContent[] = [
       alt: "Michelangelo's Creation of Adam, Adam reaching toward the hand of God",
       caption: "The Creation of Adam",
     },
-    link: null,
+    link: { text: "cosmism.info", url: "https://cosmism.info" },
     connectsTo: ["title"],
   },
   {
