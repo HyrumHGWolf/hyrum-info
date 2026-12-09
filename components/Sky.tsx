@@ -122,10 +122,14 @@ export default function Sky() {
 
   useEffect(() => () => cancelPendingMoroni(), [cancelPendingMoroni]);
 
-  // Mark <html> so CSS can respond to reduced motion.
+  // Mark <html> so CSS can respond to reduced motion / touch (no hover UI).
   useEffect(() => {
     document.documentElement.classList.toggle("reduce-motion", reducedMotion);
   }, [reducedMotion]);
+  useEffect(() => {
+    document.documentElement.classList.toggle("no-hover", !finePointer);
+    return () => document.documentElement.classList.remove("no-hover");
+  }, [finePointer]);
 
   // Pause decorative CSS animations while the tab is hidden.
   useEffect(() => {

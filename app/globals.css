@@ -1215,6 +1215,50 @@ html.is-hidden #sky .star--interactive .sparkle {
   }
 }
 
+/* Touch / coarse pointer (set by Sky via html.no-hover) — kill hover & pulse
+   after every sparkle rule so later desktop animations cannot win. */
+html.no-hover .star--interactive .halo {
+  animation: none !important;
+  opacity: 0.85 !important;
+  transform: none !important;
+  transition: none !important;
+}
+html.no-hover .star--interactive .sparkle {
+  animation: none !important;
+  transition: none !important;
+}
+html.no-hover .star--interactive:hover .halo,
+html.no-hover .star--interactive:focus .halo,
+html.no-hover .star--interactive:focus-visible .halo,
+html.no-hover .star--interactive:active .halo {
+  animation: none !important;
+  opacity: 0.85 !important;
+  transform: none !important;
+}
+html.no-hover .star--interactive:hover .core,
+html.no-hover .star--interactive:focus .core,
+html.no-hover .star--interactive:focus-visible .core,
+html.no-hover .star--interactive:active .core {
+  fill: var(--star-blue);
+}
+html.no-hover .star--interactive.is-active .halo {
+  opacity: 1 !important;
+  transform: scale(1.4) !important;
+}
+html.no-hover .star--interactive.is-active .core {
+  fill: var(--star-hot);
+}
+html.no-hover .star--interactive.star--unlock:not(.star--visited) .sparkle {
+  animation: star-unlock-sparkle 4.2s cubic-bezier(0.33, 0, 0.2, 1) !important;
+}
+html.no-hover .star--interactive.star--unlock:not(.star--visited) .halo {
+  animation: star-unlock-halo 4.2s cubic-bezier(0.33, 0, 0.2, 1) !important;
+}
+html.no-hover .star--interactive.star--unlock.star--visited .sparkle,
+html.no-hover .star--interactive.star--unlock.star--visited .halo {
+  animation: none !important;
+}
+
 /* --- Reduced motion ------------------------------------------------------ */
 
 html.reduce-motion .nebula {
