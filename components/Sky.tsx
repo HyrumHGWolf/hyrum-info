@@ -162,9 +162,11 @@ export default function Sky() {
     [unlocked, moroniRevealed]
   );
 
+  // Phone has no guide comet — unlock Moroni as soon as the tour is complete
+  // (same path reduced-motion uses).
   useEffect(() => {
-    if (reducedMotion && unlocked) revealMoroni();
-  }, [reducedMotion, unlocked, revealMoroni]);
+    if ((reducedMotion || isMobile || !finePointer) && unlocked) revealMoroni();
+  }, [reducedMotion, isMobile, finePointer, unlocked, revealMoroni]);
 
   // After a scroll-past-the-end on the last tour star, open Moroni once the
   // guide has summoned it (openStar waits out the bloom if needed).
@@ -315,21 +317,25 @@ export default function Sky() {
 
       <TrailLayer />
 
-      <GuideComet
-        activeId={activeId}
-        unlocked={unlocked}
-        reducedMotion={reducedMotion}
-        finePointer={finePointer}
-        panelOpen={activeId !== null}
-        holdUntilPanelClose={isMobile}
-        onSummon={revealMoroni}
-        onFinish={() => setGuideDone(true)}
-      />
+      {/* Guide comet orbit is a desktop-only hover-around-stars animation.
+          Phones skip it entirely so nothing keeps circling the sparkles. */}
+      {finePointer && !isMobile && (
+        <GuideComet
+          activeId={activeId}
+          unlocked={unlocked}
+          reducedMotion={reducedMotion}
+          finePointer={finePointer}
+          panelOpen={activeId !== null}
+          holdUntilPanelClose={false}
+          onSummon={revealMoroni}
+          onFinish={() => setGuideDone(true)}
+        />
+      )}
 
       <CometTrail
         finePointer={finePointer}
         reducedMotion={reducedMotion}
-        enabled={guideDone}
+        enabled={guideDone && finePointer && !isMobile}
       />
 
       <div className={"hint" + (hintGone ? " is-gone" : "")} aria-hidden="true">

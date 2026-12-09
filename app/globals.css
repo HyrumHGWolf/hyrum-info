@@ -390,19 +390,29 @@ html.is-hidden #sky .star--interactive .sparkle {
     transform: scale(1.06);
   }
 }
-/* Desktop hover is class-based (.is-hovered) — never :hover, so phones cannot
-   sticky-grow after a tap. */
-.star--interactive.is-hovered .halo,
+/* Active / keyboard focus (all devices). */
 .star--interactive:focus-visible .halo,
 .star--interactive.is-active .halo {
   animation: none;
   opacity: 1;
   transform: scale(1.4);
 }
-.star--interactive.is-hovered .core,
 .star--interactive:focus-visible .core,
 .star--interactive.is-active .core {
   fill: var(--star-hot);
+}
+/* Desktop mouse hover — original behavior, gated so phones never sticky-grow. */
+@media (hover: hover) and (pointer: fine) {
+  .star--interactive:hover .halo,
+  .star--interactive.is-hovered .halo {
+    animation: none;
+    opacity: 1;
+    transform: scale(1.4);
+  }
+  .star--interactive:hover .core,
+  .star--interactive.is-hovered .core {
+    fill: var(--star-hot);
+  }
 }
 .star--interactive:focus-visible .hit {
   stroke: rgba(180, 205, 255, 0.9);
@@ -1164,6 +1174,17 @@ html.is-hidden #sky .star--interactive .sparkle {
     transform: none !important;
     opacity: 1 !important;
   }
+}
+
+/* Never show the orbiting guide comet on phone / touch. */
+@media (max-width: 640px) {
+  #guide {
+    display: none !important;
+  }
+}
+html.no-hover #guide,
+html.is-mobile #guide {
+  display: none !important;
 }
 
 /* Touch / phone (html.no-hover from Sky) — no pulse, no grow on tap/hover. */
