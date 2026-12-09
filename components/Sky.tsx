@@ -127,9 +127,14 @@ export default function Sky() {
     document.documentElement.classList.toggle("reduce-motion", reducedMotion);
   }, [reducedMotion]);
   useEffect(() => {
-    document.documentElement.classList.toggle("no-hover", !finePointer);
-    return () => document.documentElement.classList.remove("no-hover");
-  }, [finePointer]);
+    const noHover = !finePointer || isMobile;
+    document.documentElement.classList.toggle("no-hover", noHover);
+    document.documentElement.classList.toggle("is-mobile", isMobile);
+    return () => {
+      document.documentElement.classList.remove("no-hover");
+      document.documentElement.classList.remove("is-mobile");
+    };
+  }, [finePointer, isMobile]);
 
   // Pause decorative CSS animations while the tab is hidden.
   useEffect(() => {

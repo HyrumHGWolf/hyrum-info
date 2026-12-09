@@ -325,6 +325,9 @@ function Constellation({
               (isHot && content.id === "moroni" ? " star--unlock" : "") +
               (isHot && visited.has(content.id) ? " star--visited" : "") +
               (activeId === content?.id ? " is-active" : "") +
+              (isHot && finePointer && hoveredId === content.id
+                ? " is-hovered"
+                : "") +
               (isMatch ? " star--match" : "");
 
             const interactiveProps = content

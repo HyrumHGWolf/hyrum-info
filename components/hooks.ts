@@ -23,12 +23,17 @@ export function usePrefersReducedMotion(): boolean {
   return reduced;
 }
 
-/** True for hover-capable, fine pointers (mouse) — false for touch. */
+/** True for mouse/trackpad only — false on any touch screen (phones sticky-hover). */
 export function useFinePointer(): boolean {
   const [fine, setFine] = useState(false);
   useEffect(() => {
     const mq = window.matchMedia("(hover: hover) and (pointer: fine)");
-    const update = () => setFine(mq.matches);
+    const update = () => {
+      const touch =
+        (navigator.maxTouchPoints ?? 0) > 0 || "ontouchstart" in window;
+      // Touch devices often lie about hover:hover; never treat them as fine.
+      setFine(mq.matches && !touch);
+    };
     update();
     mq.addEventListener("change", update);
     return () => mq.removeEventListener("change", update);

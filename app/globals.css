@@ -390,69 +390,19 @@ html.is-hidden #sky .star--interactive .sparkle {
     transform: scale(1.06);
   }
 }
+/* Desktop hover is class-based (.is-hovered) — never :hover, so phones cannot
+   sticky-grow after a tap. */
+.star--interactive.is-hovered .halo,
 .star--interactive:focus-visible .halo,
 .star--interactive.is-active .halo {
   animation: none;
   opacity: 1;
   transform: scale(1.4);
 }
+.star--interactive.is-hovered .core,
 .star--interactive:focus-visible .core,
 .star--interactive.is-active .core {
   fill: var(--star-hot);
-}
-/* Hover grow is desktop-only — touch leaves :hover stuck after a tap. */
-@media (hover: hover) and (pointer: fine) {
-  .star--interactive:hover .halo {
-    animation: none;
-    opacity: 1;
-    transform: scale(1.4);
-  }
-  .star--interactive:hover .core {
-    fill: var(--star-hot);
-  }
-}
-/* Phones / touch: no hover grow, no pulsing scale — tap opens, nothing else. */
-@media (hover: none), (pointer: coarse) {
-  .star--interactive .halo {
-    animation: none !important;
-    opacity: 0.85;
-    transform: none !important;
-    transition: none;
-  }
-  .star--interactive .sparkle {
-    animation: none !important;
-    transition: none;
-  }
-  .star--interactive:hover .halo,
-  .star--interactive:focus .halo,
-  .star--interactive:focus-visible .halo {
-    animation: none !important;
-    opacity: 0.85;
-    transform: none !important;
-  }
-  .star--interactive:hover .core,
-  .star--interactive:focus .core,
-  .star--interactive:focus-visible .core {
-    fill: var(--star-blue);
-  }
-  .star--interactive.is-active .halo {
-    opacity: 1;
-    transform: scale(1.4) !important;
-  }
-  .star--interactive.is-active .core {
-    fill: var(--star-hot);
-  }
-  /* Unlock bloom once is fine; then stay still. */
-  .star--interactive.star--unlock .sparkle {
-    animation: star-unlock-sparkle 4.2s cubic-bezier(0.33, 0, 0.2, 1) !important;
-  }
-  .star--interactive.star--unlock .halo {
-    animation: star-unlock-halo 4.2s cubic-bezier(0.33, 0, 0.2, 1) !important;
-  }
-  .star--interactive.star--unlock.star--visited .sparkle,
-  .star--interactive.star--unlock.star--visited .halo {
-    animation: none !important;
-  }
 }
 .star--interactive:focus-visible .hit {
   stroke: rgba(180, 205, 255, 0.9);
@@ -1178,72 +1128,77 @@ html.is-hidden #sky .star--interactive .sparkle {
     height: 22px;
   }
 
-  /* Phone sparkles stay static — no pulse / hover grow (see also hover:none). */
+  /* Phone sparkles stay static — no pulse, hover, or tap-grow. */
   .star--interactive .sparkle {
     color: #ffffff;
-    transform: scale(1.35);
+    transform: scale(1.35) !important;
     filter: drop-shadow(0 0 10px rgba(200, 225, 255, 0.95))
       drop-shadow(0 0 22px rgba(120, 175, 255, 0.55));
-    animation: none;
+    animation: none !important;
+    transition: none !important;
   }
   .star--interactive .halo {
-    animation: none;
-    opacity: 0.85;
-    transform: none;
+    animation: none !important;
+    opacity: 0.85 !important;
+    transform: none !important;
+    transition: none !important;
   }
   .star--interactive.star--unlock .sparkle {
-    animation: star-unlock-sparkle 4.2s cubic-bezier(0.33, 0, 0.2, 1);
+    animation: star-unlock-sparkle 4.2s cubic-bezier(0.33, 0, 0.2, 1) !important;
   }
   .star--interactive.star--unlock .halo {
-    animation: star-unlock-halo 4.2s cubic-bezier(0.33, 0, 0.2, 1);
+    animation: star-unlock-halo 4.2s cubic-bezier(0.33, 0, 0.2, 1) !important;
   }
   .star.is-active .sparkle,
+  .star--interactive.is-hovered .sparkle,
+  .star--interactive:focus-visible .sparkle,
   .star--interactive.star--unlock.star--visited .sparkle {
-    transform: scale(1.8);
-    filter: drop-shadow(0 0 14px rgba(210, 235, 255, 0.9));
-    animation: none;
+    transform: scale(1.35) !important;
+    filter: drop-shadow(0 0 10px rgba(200, 225, 255, 0.95))
+      drop-shadow(0 0 22px rgba(120, 175, 255, 0.55));
+    animation: none !important;
   }
-  .star--interactive:hover .halo,
-  .star--interactive:focus .halo,
-  .star--interactive:focus-visible .halo {
-    transform: none;
-    opacity: 0.85;
-  }
+  .star--interactive.is-hovered .halo,
+  .star--interactive:focus-visible .halo,
   .star--interactive.is-active .halo {
-    transform: scale(1.55);
-    opacity: 1;
+    transform: none !important;
+    opacity: 1 !important;
   }
 }
 
-/* Touch / coarse pointer (set by Sky via html.no-hover) — kill hover & pulse
-   after every sparkle rule so later desktop animations cannot win. */
-html.no-hover .star--interactive .halo {
-  animation: none !important;
-  opacity: 0.85 !important;
-  transform: none !important;
-  transition: none !important;
-}
-html.no-hover .star--interactive .sparkle {
-  animation: none !important;
-  transition: none !important;
-}
+/* Touch / phone (html.no-hover from Sky) — no pulse, no grow on tap/hover. */
+html.no-hover .star--interactive .halo,
+html.no-hover .star--interactive.is-hovered .halo,
 html.no-hover .star--interactive:hover .halo,
 html.no-hover .star--interactive:focus .halo,
 html.no-hover .star--interactive:focus-visible .halo,
-html.no-hover .star--interactive:active .halo {
+html.no-hover .star--interactive:active .halo,
+html.no-hover .star--interactive.is-active .halo {
   animation: none !important;
-  opacity: 0.85 !important;
   transform: none !important;
+  transition: none !important;
+}
+html.no-hover .star--interactive .halo {
+  opacity: 0.85 !important;
+}
+html.no-hover .star--interactive.is-active .halo {
+  opacity: 1 !important;
+}
+html.no-hover .star--interactive .sparkle,
+html.no-hover .star--interactive.is-hovered .sparkle,
+html.no-hover .star--interactive.is-active .sparkle,
+html.no-hover .star.is-active .sparkle,
+html.no-hover .star--interactive:hover .sparkle,
+html.no-hover .star--interactive:active .sparkle {
+  animation: none !important;
+  transition: none !important;
 }
 html.no-hover .star--interactive:hover .core,
 html.no-hover .star--interactive:focus .core,
 html.no-hover .star--interactive:focus-visible .core,
-html.no-hover .star--interactive:active .core {
+html.no-hover .star--interactive:active .core,
+html.no-hover .star--interactive.is-hovered .core {
   fill: var(--star-blue);
-}
-html.no-hover .star--interactive.is-active .halo {
-  opacity: 1 !important;
-  transform: scale(1.4) !important;
 }
 html.no-hover .star--interactive.is-active .core {
   fill: var(--star-hot);
