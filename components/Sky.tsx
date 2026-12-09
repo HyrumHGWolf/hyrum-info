@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 
 import dynamic from "next/dynamic";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
@@ -122,19 +122,10 @@ export default function Sky() {
 
   useEffect(() => () => cancelPendingMoroni(), [cancelPendingMoroni]);
 
-  // Mark <html> so CSS can respond to reduced motion / touch (no hover UI).
+  // Mark <html> so CSS can respond to reduced motion.
   useEffect(() => {
     document.documentElement.classList.toggle("reduce-motion", reducedMotion);
   }, [reducedMotion]);
-  useEffect(() => {
-    const noHover = !finePointer || isMobile;
-    document.documentElement.classList.toggle("no-hover", noHover);
-    document.documentElement.classList.toggle("is-mobile", isMobile);
-    return () => {
-      document.documentElement.classList.remove("no-hover");
-      document.documentElement.classList.remove("is-mobile");
-    };
-  }, [finePointer, isMobile]);
 
   // Pause decorative CSS animations while the tab is hidden.
   useEffect(() => {
@@ -162,11 +153,9 @@ export default function Sky() {
     [unlocked, moroniRevealed]
   );
 
-  // Phone has no guide comet — unlock Moroni as soon as the tour is complete
-  // (same path reduced-motion uses).
   useEffect(() => {
-    if ((reducedMotion || isMobile || !finePointer) && unlocked) revealMoroni();
-  }, [reducedMotion, isMobile, finePointer, unlocked, revealMoroni]);
+    if (reducedMotion && unlocked) revealMoroni();
+  }, [reducedMotion, unlocked, revealMoroni]);
 
   // After a scroll-past-the-end on the last tour star, open Moroni once the
   // guide has summoned it (openStar waits out the bloom if needed).
@@ -203,42 +192,6 @@ export default function Sky() {
   unlockedRef.current = unlocked;
   const moroniRevealedRef = useRef(moroniRevealed);
   moroniRevealedRef.current = moroniRevealed;
-
-  /** Step the story tour by one stop (wheel on desktop, drag on a sparkle on phone). */
-  const stepTour = useCallback(
-    (dir: 1 | -1) => {
-      if (summoningMoroni.current && !moroniRevealedRef.current) return;
-
-      const order = wheelOrder.current;
-      if (!order.length) return;
-      const at = order.findIndex((s) => s.id === activeIdRef.current);
-
-      // Past the last tour stop: close the panel so the guide can summon
-      // Captain Moroni, then open its sidebar when that sequence finishes.
-      if (
-        dir > 0 &&
-        unlockedRef.current &&
-        !moroniRevealedRef.current &&
-        at === order.length - 1
-      ) {
-        pendingAutoMoroni.current = true;
-        summoningMoroni.current = true;
-        cancelPendingMoroni();
-        setActiveId(null);
-        setActiveSection(null);
-        return;
-      }
-
-      const next =
-        at === -1
-          ? dir > 0
-            ? 0
-            : order.length - 1
-          : Math.min(order.length - 1, Math.max(0, at + dir));
-      if (next !== at) openStar(order[next]);
-    },
-    [openStar, cancelPendingMoroni]
-  );
 
   useEffect(() => {
     if (isMobile || !finePointer) return;
@@ -278,16 +231,51 @@ export default function Sky() {
       acc += e.deltaY;
       if (Math.abs(acc) < STEP_DELTA) return;
 
-      const dir = (acc > 0 ? 1 : -1) as 1 | -1;
+      // Mid-summon: the panel is closed on purpose — don't let the next flick
+      // reopen the first tour star.
+      if (summoningMoroni.current && !moroniRevealedRef.current) {
+        acc = 0;
+        locked = true;
+        firedAt = now;
+        return;
+      }
+
+      const order = wheelOrder.current;
+      if (!order.length) return;
+      const at = order.findIndex((s) => s.id === activeIdRef.current);
+      const dir = acc > 0 ? 1 : -1;
       acc = 0;
       locked = true;
       firedAt = now;
-      stepTour(dir);
+
+      // Past the last tour stop: close the panel so the guide can summon
+      // Captain Moroni, then open its sidebar when that sequence finishes.
+      if (
+        dir > 0 &&
+        unlockedRef.current &&
+        !moroniRevealedRef.current &&
+        at === order.length - 1
+      ) {
+        pendingAutoMoroni.current = true;
+        summoningMoroni.current = true;
+        cancelPendingMoroni();
+        setActiveId(null);
+        setActiveSection(null);
+        return;
+      }
+
+      const next =
+        at === -1
+          ? dir > 0
+            ? 0
+            : order.length - 1
+          : Math.min(order.length - 1, Math.max(0, at + dir));
+      if (next !== at) openStar(order[next]);
     };
 
     window.addEventListener("wheel", onWheel, { passive: true });
     return () => window.removeEventListener("wheel", onWheel);
-  }, [isMobile, finePointer, stepTour]);
+  }, [isMobile, finePointer, openStar, cancelPendingMoroni]);
 
   return (
     <>
@@ -311,31 +299,26 @@ export default function Sky() {
         activeSection={activeSection}
         visited={visited}
         onOpen={openStar}
-        onTourStep={stepTour}
         onBackgroundClick={closeAll}
       />
 
       <TrailLayer />
 
-      {/* Guide comet orbit is a desktop-only hover-around-stars animation.
-          Phones skip it entirely so nothing keeps circling the sparkles. */}
-      {finePointer && !isMobile && (
-        <GuideComet
-          activeId={activeId}
-          unlocked={unlocked}
-          reducedMotion={reducedMotion}
-          finePointer={finePointer}
-          panelOpen={activeId !== null}
-          holdUntilPanelClose={false}
-          onSummon={revealMoroni}
-          onFinish={() => setGuideDone(true)}
-        />
-      )}
+      <GuideComet
+        activeId={activeId}
+        unlocked={unlocked}
+        reducedMotion={reducedMotion}
+        finePointer={finePointer}
+        panelOpen={activeId !== null}
+        holdUntilPanelClose={isMobile}
+        onSummon={revealMoroni}
+        onFinish={() => setGuideDone(true)}
+      />
 
       <CometTrail
         finePointer={finePointer}
         reducedMotion={reducedMotion}
-        enabled={guideDone && finePointer && !isMobile}
+        enabled={guideDone}
       />
 
       <div className={"hint" + (hintGone ? " is-gone" : "")} aria-hidden="true">

@@ -52,9 +52,6 @@ const viewFor = (pad: typeof PAD) =>
     VIEWBOX.h + pad.top + pad.bottom
   }`;
 
-/** Finger drag past this many px on a story sparkle flips the tour. */
-const TOUR_DRAG_PX = 36;
-
 interface Props {
   stars: StarContent[];
   finePointer: boolean;
@@ -65,8 +62,6 @@ interface Props {
    *  their glow. */
   visited: ReadonlySet<string>;
   onOpen: (content: StarContent) => void;
-  /** Touch: drag on a story sparkle steps the tour (same as desktop wheel). */
-  onTourStep?: (dir: 1 | -1) => void;
   onBackgroundClick: () => void;
 }
 
@@ -78,7 +73,6 @@ function Constellation({
   activeSection,
   visited,
   onOpen,
-  onTourStep,
   onBackgroundClick,
 }: Props) {
   const interactiveR = isMobile ? INTERACTIVE_R_MOBILE : INTERACTIVE_R;
@@ -91,14 +85,6 @@ function Constellation({
     flip: boolean;
   } | null>(null);
   const coreRefs = useRef<Record<string, SVGCircleElement | null>>({});
-  /** Touch drag on a sparkle → tour step; suppresses the following click. */
-  const starDrag = useRef<{
-    pointerId: number;
-    x: number;
-    y: number;
-    stepped: boolean;
-  } | null>(null);
-  const skipOpenClick = useRef(false);
 
   // Story-by-node, plus the node pairs to glow when a story is hovered.
   // connectsTo pairs are validated against the figure's edge skeleton so a
@@ -325,9 +311,6 @@ function Constellation({
               (isHot && content.id === "moroni" ? " star--unlock" : "") +
               (isHot && visited.has(content.id) ? " star--visited" : "") +
               (activeId === content?.id ? " is-active" : "") +
-              (isHot && finePointer && hoveredId === content.id
-                ? " is-hovered"
-                : "") +
               (isMatch ? " star--match" : "");
 
             const interactiveProps = content
@@ -335,13 +318,7 @@ function Constellation({
                   role: "button",
                   tabIndex: 0,
                   "aria-label": `${content.name} — ${content.subtitle}`,
-                  onClick: () => {
-                    if (skipOpenClick.current) {
-                      skipOpenClick.current = false;
-                      return;
-                    }
-                    onOpen(content);
-                  },
+                  onClick: () => onOpen(content),
                   onKeyDown: (e: React.KeyboardEvent) => {
                     if (e.key === "Enter" || e.key === " ") {
                       e.preventDefault();
@@ -350,73 +327,10 @@ function Constellation({
                   },
                   onPointerEnter: () => onStarEnter(content),
                   onPointerLeave: onStarLeave,
-                  onPointerDown: (e: React.PointerEvent) => {
-                    // Phone: drag from the sparkle flips stories like the wheel.
-                    if (finePointer || !onTourStep) return;
-                    if (e.pointerType === "mouse") return;
-                    starDrag.current = {
-                      pointerId: e.pointerId,
-                      x: e.clientX,
-                      y: e.clientY,
-                      stepped: false,
-                    };
-                    try {
-                      e.currentTarget.setPointerCapture(e.pointerId);
-                    } catch {
-                      /* */
-                    }
-                  },
-                  onPointerMove: (e: React.PointerEvent) => {
-                    const drag = starDrag.current;
-                    if (
-                      !drag ||
-                      drag.pointerId !== e.pointerId ||
-                      drag.stepped ||
-                      !onTourStep
-                    ) {
-                      return;
-                    }
-                    const dx = e.clientX - drag.x;
-                    const dy = e.clientY - drag.y;
-                    if (Math.hypot(dx, dy) < TOUR_DRAG_PX) return;
-                    // Down / left → next (matches scroll-down); up / right → back.
-                    const dir: 1 | -1 =
-                      Math.abs(dx) >= Math.abs(dy)
-                        ? dx < 0
-                          ? 1
-                          : -1
-                        : dy > 0
-                          ? 1
-                          : -1;
-                    drag.stepped = true;
-                    skipOpenClick.current = true;
-                    onTourStep(dir);
-                  },
-                  onPointerUp: (e: React.PointerEvent) => {
-                    const drag = starDrag.current;
-                    if (drag && drag.pointerId === e.pointerId) {
-                      if (drag.stepped) skipOpenClick.current = true;
-                      starDrag.current = null;
-                    }
-                    // Touch leaves :hover/:focus stuck — clear it so nothing
-                    // keeps the desktop hover-grow look.
-                    if (!finePointer) {
-                      try {
-                        (e.currentTarget as SVGElement).blur();
-                      } catch {
-                        /* */
-                      }
-                    }
-                  },
-                  onPointerCancel: () => {
-                    starDrag.current = null;
-                  },
                   onFocus: (e: React.FocusEvent) => {
-                    // Labels only for real keyboard focus on fine pointers.
-                    if (
-                      finePointer &&
-                      e.currentTarget.matches(":focus-visible")
-                    ) {
+                    // Only show the name for keyboard focus — not the
+                    // programmatic focus restore after closing the panel.
+                    if (e.currentTarget.matches(":focus-visible")) {
                       setHoveredId(content.id);
                       showLabel(content);
                     }
