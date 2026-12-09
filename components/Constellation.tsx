@@ -395,14 +395,25 @@ function Constellation({
                       if (drag.stepped) skipOpenClick.current = true;
                       starDrag.current = null;
                     }
+                    // Touch leaves :hover/:focus stuck — clear it so nothing
+                    // keeps the desktop hover-grow look.
+                    if (!finePointer) {
+                      try {
+                        (e.currentTarget as SVGElement).blur();
+                      } catch {
+                        /* */
+                      }
+                    }
                   },
                   onPointerCancel: () => {
                     starDrag.current = null;
                   },
                   onFocus: (e: React.FocusEvent) => {
-                    // Only show the name for keyboard focus — not the
-                    // programmatic focus restore after closing the panel.
-                    if (e.currentTarget.matches(":focus-visible")) {
+                    // Labels only for real keyboard focus on fine pointers.
+                    if (
+                      finePointer &&
+                      e.currentTarget.matches(":focus-visible")
+                    ) {
                       setHoveredId(content.id);
                       showLabel(content);
                     }

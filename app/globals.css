@@ -411,6 +411,49 @@ html.is-hidden #sky .star--interactive .sparkle {
     fill: var(--star-hot);
   }
 }
+/* Phones / touch: no hover grow, no pulsing scale — tap opens, nothing else. */
+@media (hover: none), (pointer: coarse) {
+  .star--interactive .halo {
+    animation: none !important;
+    opacity: 0.85;
+    transform: none !important;
+    transition: none;
+  }
+  .star--interactive .sparkle {
+    animation: none !important;
+    transition: none;
+  }
+  .star--interactive:hover .halo,
+  .star--interactive:focus .halo,
+  .star--interactive:focus-visible .halo {
+    animation: none !important;
+    opacity: 0.85;
+    transform: none !important;
+  }
+  .star--interactive:hover .core,
+  .star--interactive:focus .core,
+  .star--interactive:focus-visible .core {
+    fill: var(--star-blue);
+  }
+  .star--interactive.is-active .halo {
+    opacity: 1;
+    transform: scale(1.4) !important;
+  }
+  .star--interactive.is-active .core {
+    fill: var(--star-hot);
+  }
+  /* Unlock bloom once is fine; then stay still. */
+  .star--interactive.star--unlock .sparkle {
+    animation: star-unlock-sparkle 4.2s cubic-bezier(0.33, 0, 0.2, 1) !important;
+  }
+  .star--interactive.star--unlock .halo {
+    animation: star-unlock-halo 4.2s cubic-bezier(0.33, 0, 0.2, 1) !important;
+  }
+  .star--interactive.star--unlock.star--visited .sparkle,
+  .star--interactive.star--unlock.star--visited .halo {
+    animation: none !important;
+  }
+}
 .star--interactive:focus-visible .hit {
   stroke: rgba(180, 205, 255, 0.9);
   stroke-width: 1.5;
@@ -1113,10 +1156,9 @@ html.is-hidden #sky .star--interactive .sparkle {
     color: #dcebff;
     text-shadow: 0 0 12px rgba(140, 180, 255, 0.55);
   }
-  .legend-star:hover,
-  .legend-star:focus-visible,
   .legend-sub .legend-star,
-  .legend-sub .legend-star.is-active {
+  .legend-sub .legend-star.is-active,
+  .legend-star:focus-visible {
     color: #dcebff;
     text-shadow: 0 0 10px rgba(140, 180, 255, 0.5);
   }
@@ -1136,89 +1178,40 @@ html.is-hidden #sky .star--interactive .sparkle {
     height: 22px;
   }
 
-  /* The four-point sparkle (big cross with a smaller one through it) is the
-     clickable-star icon. On phones it needs to read as a real mark, not a
-     faint tick, so the cross itself is scaled up well past the desktop rest. */
+  /* Phone sparkles stay static — no pulse / hover grow (see also hover:none). */
   .star--interactive .sparkle {
     color: #ffffff;
     transform: scale(1.35);
     filter: drop-shadow(0 0 10px rgba(200, 225, 255, 0.95))
       drop-shadow(0 0 22px rgba(120, 175, 255, 0.55));
-    animation-name: sparkle-twinkle-mobile;
+    animation: none;
   }
-  @keyframes star-unlock-sparkle-mobile {
-    0% {
-      opacity: 0;
-      transform: scale(0);
-    }
-    22% {
-      opacity: 0.4;
-      transform: scale(0.25);
-    }
-    48% {
-      opacity: 0.85;
-      transform: scale(0.9);
-    }
-    72% {
-      opacity: 1;
-      transform: scale(1.55);
-    }
-    88% {
-      opacity: 1;
-      transform: scale(1.4);
-    }
-    100% {
-      opacity: 1;
-      transform: scale(1.35);
-    }
+  .star--interactive .halo {
+    animation: none;
+    opacity: 0.85;
+    transform: none;
   }
   .star--interactive.star--unlock .sparkle {
-    animation:
-      star-unlock-sparkle-mobile 4.2s cubic-bezier(0.33, 0, 0.2, 1),
-      sparkle-twinkle-mobile calc(var(--pulse-dur, 6s) * 2.2) ease-in-out 4.2s
-        infinite;
+    animation: star-unlock-sparkle 4.2s cubic-bezier(0.33, 0, 0.2, 1);
   }
   .star--interactive.star--unlock .halo {
-    animation:
-      star-unlock-halo 4.2s cubic-bezier(0.33, 0, 0.2, 1),
-      idle-glow-mobile var(--pulse-dur, 6s) ease-in-out 4.2s infinite;
+    animation: star-unlock-halo 4.2s cubic-bezier(0.33, 0, 0.2, 1);
   }
   .star.is-active .sparkle,
   .star--interactive.star--unlock.star--visited .sparkle {
     transform: scale(1.8);
     filter: drop-shadow(0 0 14px rgba(210, 235, 255, 0.9));
+    animation: none;
   }
-  .star--interactive .halo {
-    animation-name: idle-glow-mobile;
+  .star--interactive:hover .halo,
+  .star--interactive:focus .halo,
+  .star--interactive:focus-visible .halo {
+    transform: none;
+    opacity: 0.85;
   }
-  .star--interactive:focus-visible .halo,
   .star--interactive.is-active .halo {
     transform: scale(1.55);
-  }
-  @keyframes sparkle-twinkle-mobile {
-    0%,
-    100% {
-      transform: scale(1.35);
-      opacity: 1;
-    }
-    28% {
-      transform: scale(1.22);
-      opacity: 0.95;
-    }
-    64% {
-      transform: scale(1.62);
-      opacity: 1;
-    }
-  }
-  @keyframes idle-glow-mobile {
-    0%,
-    100% {
-      opacity: 0.78;
-    }
-    50% {
-      opacity: 1;
-      transform: scale(1.16);
-    }
+    opacity: 1;
   }
 }
 
