@@ -35,7 +35,7 @@ export const STARS: StarContent[] = [
       caption: "Nikolai Fyodorov",
     },
     link: { text: "cosmism.info", url: "https://cosmism.info" },
-    connectsTo: ["cosmism"],
+    connectsTo: ["cosmism", "churchofcosmism"],
   },
   {
     id: "cosmism",
@@ -55,8 +55,44 @@ export const STARS: StarContent[] = [
     connectsTo: ["title"],
   },
   {
+    id: "churchofcosmism",
+    node: "n53",
+    section: "iic",
+    name: "Church of Cosmism",
+    subtitle: "Faith",
+    meta: "Cosmist · 2025–Present",
+    // body loaded from lib/storyBodies.ts
+
+    image: {
+      src: "/images/cosmism.jpg",
+      alt: "Michelangelo's Creation of Adam, Adam reaching toward the hand of God",
+      caption: "The Creation of Adam",
+    },
+    link: { text: "cosmism.info", url: "https://cosmism.info" },
+    connectsTo: ["title", "temple"],
+  },
+  {
+    id: "temple",
+    node: "n52",
+    section: "motivations",
+    name: "Temple of Divine Wisdom",
+    subtitle: "Temple-Museum",
+    meta: "Planned 2027",
+    // body loaded from lib/storyBodies.ts
+
+    image: {
+      src: "/images/temple-of-divine-wisdom.png",
+      alt: "Elevation drawing of the Temple of Divine Wisdom",
+      caption: "Temple of Divine Wisdom",
+      color: true,
+      uncropped: true,
+    },
+    link: { text: "cosmism.info", url: "https://cosmism.info" },
+    connectsTo: ["churchofcosmism"],
+  },
+  {
     id: "christianity",
-    node: "n46",
+    node: "n45",
     section: "motivations",
     name: "Christianity",
     subtitle: "Faith",
@@ -73,7 +109,7 @@ export const STARS: StarContent[] = [
   },
   {
     id: "church",
-    node: "n45",
+    node: "n44",
     section: "motivations",
     name: "The Church",
     subtitle: "The Church of Jesus Christ of Latter-day Saints",
@@ -301,6 +337,14 @@ export const STARS: StarContent[] = [
   },
 ];
 
+/**
+ * Selecting / hovering any member lights every real figure edge between
+ * members of the group (chain glow), not only that star's immediate neighbor.
+ */
+export const GLOW_GROUPS: readonly (readonly string[])[] = [
+  ["title", "cosmism", "churchofcosmism", "temple"],
+];
+
 // Appears in the empty sky above the flag only after every story in STARS
 // has been opened (any order). Left out of TOUR_ORDER so the guide never
 // walks here; counted separately so it cannot unlock itself.
@@ -336,11 +380,13 @@ export const SECRET_STAR: StarContent = {
 export const TOUR_ORDER: string[] = [
   "title",
   "cosmism",
+  "temple",
   "christianity",
   "church",
   "byu",
   "mission",
   "freemasonry",
+  "churchofcosmism",
   "wwe",
   "mta",
   "noah",

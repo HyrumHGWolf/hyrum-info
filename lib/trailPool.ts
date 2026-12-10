@@ -2,7 +2,8 @@
  *  One layer, recycled <line>s — no per-frame create/remove. */
 
 const SVG_NS = "http://www.w3.org/2000/svg";
-const POOL_SIZE = 48;
+/** Dense enough for subdivided guide trails without recycling mid-fade. */
+const POOL_SIZE = 96;
 
 let layer: SVGGElement | null = null;
 const pool: SVGLineElement[] = [];
@@ -50,11 +51,18 @@ export function emitTrail(opts: TrailEmit) {
   seg.setAttribute("stroke-width", String(opts.width ?? 2));
   // Cancel any in-flight fade on this recycled line, then restart.
   seg.getAnimations().forEach((a) => a.cancel());
-  seg.setAttribute("opacity", "0.75");
-  const anim = seg.animate([{ opacity: 0.75 }, { opacity: 0 }], {
-    duration: opts.fadeMs ?? 480,
-    easing: "ease-out",
-    fill: "forwards",
-  });
+  seg.setAttribute("opacity", "0.82");
+  const anim = seg.animate(
+    [
+      { opacity: 0.82 },
+      { opacity: 0.55, offset: 0.35 },
+      { opacity: 0 },
+    ],
+    {
+      duration: opts.fadeMs ?? 520,
+      easing: "linear",
+      fill: "forwards",
+    }
+  );
   anim.onfinish = () => seg.setAttribute("opacity", "0");
 }

@@ -11,7 +11,7 @@ import {
 } from "@/lib/figure";
 import type { FigureNode } from "@/lib/figure";
 import { glowPathBetween } from "@/lib/glowPath";
-import { SECRET_NODE, SECRET_NODE_Y_MOBILE } from "@/lib/content";
+import { GLOW_GROUPS, SECRET_NODE, SECRET_NODE_Y_MOBILE } from "@/lib/content";
 import type { StarContent, Section } from "@/lib/types";
 
 // Every clickable star looks the same: one size, the "OG" Cryopets blue.
@@ -100,7 +100,11 @@ function Constellation({
 
   const { contentByNode, glowPairs } = useMemo(() => {
     const contentByNode = new Map<string, StarContent>();
-    stars.forEach((s) => contentByNode.set(s.node, s));
+    const byId = new Map<string, StarContent>();
+    stars.forEach((s) => {
+      contentByNode.set(s.node, s);
+      byId.set(s.id, s);
+    });
     const edgeSet = new Set(
       EDGES.map(([a, b]) => (a < b ? `${a}|${b}` : `${b}|${a}`))
     );
@@ -108,7 +112,7 @@ function Constellation({
     stars.forEach((s) => {
       const pairs: [FigureNode, FigureNode][] = [];
       (s.connectsTo ?? []).forEach((otherId) => {
-        const other = stars.find((o) => o.id === otherId);
+        const other = byId.get(otherId);
         if (!other) {
           if (process.env.NODE_ENV !== "production") {
             console.warn(`content: "${s.id}" connectsTo unknown id "${otherId}"`);
@@ -131,6 +135,30 @@ function Constellation({
       });
       glowPairs.set(s.id, pairs);
     });
+
+    // Chain glow: any member of a group lights every real edge between members.
+    GLOW_GROUPS.forEach((group) => {
+      const members = group
+        .map((id) => byId.get(id))
+        .filter((s): s is StarContent => !!s);
+      if (members.length < 2) return;
+      const chain: [FigureNode, FigureNode][] = [];
+      const seen = new Set<string>();
+      for (let i = 0; i < members.length; i++) {
+        for (let j = i + 1; j < members.length; j++) {
+          const a = members[i];
+          const b = members[j];
+          const key =
+            a.node < b.node ? `${a.node}|${b.node}` : `${b.node}|${a.node}`;
+          if (!edgeSet.has(key) || seen.has(key)) continue;
+          seen.add(key);
+          chain.push([NODE_BY_ID[a.node], NODE_BY_ID[b.node]]);
+        }
+      }
+      if (!chain.length) return;
+      members.forEach((s) => glowPairs.set(s.id, chain));
+    });
+
     return { contentByNode, glowPairs };
   }, [stars]);
 

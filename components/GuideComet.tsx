@@ -28,12 +28,14 @@ const MERGE_MS = 900;
 const FLASH_MS = 460;
 
 const HEAD_R = 5.5;
-/** Don't emit a trail segment for sub-pixel moves. */
-const TRAIL_MIN_STEP = 1.2;
-/** Phone orbits move well under 1.2px a frame, so the same cutoff throws
- *  the tail away. Lower only here — desktop stays at TRAIL_MIN_STEP. */
+/** Skip only true sub-pixel jitter. Orbit frames are often ~0.5–1px; a higher
+ *  cutoff left gaps and made the tail look dashed. */
+const TRAIL_MIN_STEP = 0.35;
 const TRAIL_MIN_STEP_PHONE = 0.25;
-const TRAIL_FADE_MS = 520;
+/** Cap each emitted segment so a long travel frame doesn't draw one fat slash. */
+const TRAIL_MAX_SEG = 3.2;
+const TRAIL_WIDTH = 2.15;
+const TRAIL_FADE_MS = 560;
 
 const TAU = Math.PI * 2;
 
@@ -475,16 +477,29 @@ function GuideComet({
     function moveTo(x: number, y: number) {
       head.setAttribute("transform", `translate(${x} ${y})`);
       if (lx !== null && ly !== null) {
-        const dist = Math.hypot(x - lx, y - ly);
+        const dx = x - lx;
+        const dy = y - ly;
+        const dist = Math.hypot(dx, dy);
         if (dist > trailMinStep) {
-          emitTrail({
-            x1: lx,
-            y1: ly,
-            x2: x,
-            y2: y,
-            width: Math.min(3.4, 1.4 + dist * 0.06),
-            fadeMs: TRAIL_FADE_MS,
-          });
+          // Subdivide long jumps (fast travel / hitchy frames) into even bites.
+          const n = Math.max(1, Math.ceil(dist / TRAIL_MAX_SEG));
+          let x0 = lx;
+          let y0 = ly;
+          for (let i = 1; i <= n; i++) {
+            const t = i / n;
+            const x1 = lx + dx * t;
+            const y1 = ly + dy * t;
+            emitTrail({
+              x1: x0,
+              y1: y0,
+              x2: x1,
+              y2: y1,
+              width: TRAIL_WIDTH,
+              fadeMs: TRAIL_FADE_MS,
+            });
+            x0 = x1;
+            y0 = y1;
+          }
         }
       }
       lx = x;
