@@ -77,7 +77,7 @@ export const STARS: StarContent[] = [
     section: "motivations",
     name: "Temple of Divine Wisdom",
     subtitle: "Temple-Museum",
-    meta: "Planned 2027",
+    meta: "In planning",
     // body loaded from lib/storyBodies.ts
 
     image: {
@@ -220,7 +220,7 @@ export const STARS: StarContent[] = [
     section: "iic",
     name: "CryoRat",
     subtitle: "CryoDAO Program",
-    meta: "Co-launch · 2024–Present",
+    meta: "Growth support · 2024–Present",
     // body loaded from lib/storyBodies.ts
 
     image: {
@@ -271,7 +271,7 @@ export const STARS: StarContent[] = [
     section: "iic",
     name: "Worlds Without End",
     subtitle: "Frontier VC",
-    meta: "Co-founder · 2026–Present",
+    meta: "Head of Growth · 2026–Present",
     // body loaded from lib/storyBodies.ts
 
     image: {
@@ -380,13 +380,13 @@ export const SECRET_STAR: StarContent = {
 export const TOUR_ORDER: string[] = [
   "title",
   "cosmism",
-  "temple",
   "christianity",
   "church",
   "byu",
   "mission",
   "freemasonry",
   "churchofcosmism",
+  "temple",
   "wwe",
   "mta",
   "noah",
