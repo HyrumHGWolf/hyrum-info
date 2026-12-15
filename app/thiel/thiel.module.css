@@ -1,0 +1,129 @@
+/* Read-only draft with the public Thiel Fellowship application's look. */
+
+.root {
+  --bg: #000;
+  --ink: #fff;
+  --muted: #a8a8a8;
+  --field: #fff;
+  --field-ink: #111;
+  --line: #2a2a2a;
+  --max: 44rem;
+
+  min-height: 100vh;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--font-thiel), Inter, "Segoe UI", Helvetica, Arial, sans-serif;
+  line-height: 1.45;
+  -webkit-font-smoothing: antialiased;
+}
+
+.topbar {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  border-bottom: 1px solid var(--line);
+  background: rgba(0, 0, 0, 0.92);
+  backdrop-filter: blur(10px);
+}
+
+.topbarInner {
+  width: min(100% - 2rem, var(--max));
+  margin: 0 auto;
+  padding: 0.85rem 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem 1rem;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.eyebrow {
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.78rem;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.homeLink {
+  color: var(--ink);
+  text-decoration: none;
+  font-size: 0.85rem;
+  border: 1px solid var(--line);
+  padding: 0.4rem 0.75rem;
+  border-radius: 4px;
+}
+
+.homeLink:hover {
+  border-color: var(--ink);
+}
+
+.sheet {
+  width: min(100% - 2rem, var(--max));
+  margin: 0 auto;
+  padding: 2.5rem 0 5rem;
+}
+
+.title {
+  margin: 0 0 0.75rem;
+  font-size: clamp(2rem, 6vw, 3rem);
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  color: var(--ink);
+  font-family: inherit;
+}
+
+.lede {
+  margin: 0 0 2rem;
+  color: var(--muted);
+  max-width: 38rem;
+}
+
+.answers {
+  margin: 0;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1.25rem 1rem;
+}
+
+.field {
+  grid-column: span 2;
+  min-width: 0;
+}
+
+.field dt {
+  margin: 0 0 0.4rem;
+  font-size: 0.95rem;
+  font-weight: 600;
+}
+
+.field dd {
+  margin: 0;
+  border-radius: 4px;
+  padding: 0.7rem 0.8rem;
+  background: var(--field);
+  color: var(--field-ink);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.field dd a,
+.linkLine {
+  display: block;
+}
+
+.field dd a {
+  color: #154097;
+  text-decoration: underline;
+}
+
+.empty {
+  color: #595959;
+  font-style: italic;
+}
+
+@media (min-width: 641px) {
+  .half {
+    grid-column: span 1;
+  }
+}
