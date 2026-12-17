@@ -74,7 +74,7 @@ export const STARS: StarContent[] = [
   {
     id: "temple",
     node: "n52",
-    section: "motivations",
+    section: "iic",
     name: "Temple of Divine Wisdom",
     subtitle: "Temple-Museum",
     meta: "In planning",

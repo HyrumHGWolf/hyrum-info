@@ -855,6 +855,7 @@ html.is-hidden #sky .star--interactive .sparkle {
   outline: none;
 }
 .legend-item.is-active {
+  font-weight: 600;
   color: #dcebff;
   text-shadow: 0 0 12px rgba(140, 180, 255, 0.55);
 }
@@ -1088,19 +1089,30 @@ html.is-hidden #sky .star--interactive .sparkle {
   .legend-wheel-scroll {
     touch-action: none;
   }
-  /* Phone has no hover. Highlight every name in the open section, and
-     bold the category title. */
-  .legend-item.is-active {
-    font-weight: 400;
-    color: #dcebff;
-    text-shadow: 0 0 12px rgba(140, 180, 255, 0.55);
-  }
+  /* Phone has no hover. Highlight every name in the open section;
+     the open category title stays bold via the base .is-active rule. */
   .legend-star:hover,
   .legend-star:focus-visible,
   .legend-sub .legend-star,
   .legend-sub .legend-star.is-active {
     color: #dcebff;
     text-shadow: 0 0 10px rgba(140, 180, 255, 0.5);
+  }
+
+  /* Legend filter: phone sparkles are bright enough that a light dim
+     makes every star look the same — crush non-matches harder. */
+  #sky.is-filtered .star:not(.star--match) {
+    opacity: calc(var(--base-op, 1) * 0.035);
+  }
+  #sky.is-filtered .star:not(.star--match) .sparkle,
+  #sky.is-filtered .star:not(.star--match) .halo {
+    opacity: 0;
+    animation: none;
+    filter: none;
+  }
+  #sky.is-filtered .star--match {
+    filter: drop-shadow(0 0 10px rgba(150, 195, 255, 0.8))
+      drop-shadow(0 0 22px rgba(110, 165, 255, 0.45));
   }
   .eternity {
     left: 0;

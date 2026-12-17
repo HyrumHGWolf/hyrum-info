@@ -20,8 +20,7 @@ const playfair = Playfair_Display({
 const cormorant = Cormorant_Garamond({
   subsets: ["latin"],
   // 400 regular + italic covers body, tagline, hint, and panel copy.
-  // Heavier weights were barely used and cost extra font files.
-  weight: ["400"],
+  weight: ["400", "600"],
   style: ["normal", "italic"],
   variable: "--font-body",
   display: "swap",
